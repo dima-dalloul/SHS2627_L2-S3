@@ -125,5 +125,4 @@ public class TestCoordonnee {
 		assertTrue(e1.compareTo(a2) < 0);
 		
 	}
-
 }

@@ -57,7 +57,6 @@ public class Coordonnee {
 		boolean differentLinesSameColumnBefore = ((this.column == c.column) && (this.line == c.line - 1));
 		boolean differentLinesSameColumnAfter = ((this.column == c.column) && (this.line == c.line + 1));
 		return sameLineColumnBefore || sameLineColumnAfter || differentLinesSameColumnBefore || differentLinesSameColumnAfter;
-
 	}
 
 
@@ -66,10 +65,33 @@ public class Coordonnee {
 	 * A4 B4 C4
 	 * A5 B5 C5
 	 */
-	
+
+	/**
+	 * Ajoutez la méthode public int compareTo(Coordonnee o) qui permet de comparer deux
+	 * coordonnées. Une coordonnée est plus petite qu’une autre si elle est placée avant dans le sens de la
+	 * lecture (gauche à droite, haut en bas). Cette méthode retourne un nombre négatif si la coordonnée
+	 * courante est plus petite que o, 0 si elles sont égales, un nombre positif si elle est plus grande que o.
+	 * @param c
+	 * @return
+	 */
 	public int compareTo(Coordonnee c) {
-		// A modifier
-		return 0;
+		int result;
+
+		// First : we test if the coordinates are equals
+		if(this.equals(c))
+			result = 0;
+		// We need to test left to right, up to down
+		// The result will be negative if the current coordinate is before the coordinate c
+		else if(
+				(this.line < c.getLigne()) ||
+				(this.column < c.getColonne() && this.line == c.getLigne())
+				)
+			result = -1;
+		else
+			// If the previous conditions are false, then the current coordinate is greater than c
+			result = +1;
+
+		return result;
 	}
 	
 	public String toString() {
@@ -79,18 +101,4 @@ public class Coordonnee {
 		s = columnString + lineString;
 	   	return s;
 	}
-	/*
-		char c = s.toUpperCase().charAt(0);
-		this.column = c - 'A';
-		this.line = s.charAt(1) - '1';
-
-
-		a1 = new Coordonnee("A1");
-		b4 = new Coordonnee("B4");
-		a10 = new Coordonnee("A10");
-
-		assertEquals("A1",a1.toString());
-		assertEquals("B4",b4.toString());
-		assertEquals("A10",a10.toString());
-	 */
 }
