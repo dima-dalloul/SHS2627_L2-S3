@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.Random;
 
 /**
  * Une instance de la classe Espace représente un espace rectangulaire de cases. La case de coordonnées (0,
@@ -63,15 +64,108 @@ public class Espace {
         chenillespresentes[nbChenilles] = c;
         nbChenilles++;
     }
-}
 
-/** ,
- * •
- * • Une méthode contient(Case c) renvoyant un boolean et permettant de vérifier que c est bien
- * dans les limites de l’espace.
- * • Une méthode caseOccupee(Case c) renvoyant un boolean et permettant de vérifier que c est
- * occupée (par l’une des chenilles présentes dans l’espace qui peuvent aider à déterminer la réponse).
- * • Une méthode caseAuHasard() retournant une case prise au hasard dans l’espace.
- * • Une méthode caseLibreAuHasard() retournant une case non occupée prise au hasard dans
- * l’espace.
- */
+    /**
+     * Une méthode contient(Case c) renvoyant un boolean et permettant de vérifier que c est bien
+     * dans les limites de l’espace.
+     */
+    public boolean contient(Case c){
+        // Version 1
+        if((c.getAbcisse() < largeur) && (c.getOrdonnee() < hauteur))
+            return true;
+        else
+            return false;
+
+        // Version 2 compacte
+        // return ((c.getAbcisse() < largeur) && (c.getOrdonnee() < hauteur));
+    }
+
+    /**
+     * Une méthode caseOccupee(Case c) renvoyant un boolean et permettant de vérifier que c est
+     * occupée (par l’une des chenilles présentes dans l’espace qui peuvent aider à déterminer la réponse)
+     */
+    public boolean caseOccupee(Case c){
+        if(nbChenilles > 0){
+            for(int i = 0; i < nbChenilles; i++)
+                if(chenillespresentes[i].estSur(c))
+                    return true;
+            return false;
+        }
+        else
+            return false;
+    }
+
+    /**
+     * Une méthode caseAuHasard() retournant une case prise au hasard dans l’espace.
+     * @return
+     */
+    public Case caseAuHasard(){
+        Random r = new Random();
+
+        return new Case(
+                r.nextInt(largeur),
+                r.nextInt(hauteur)
+        );
+    }
+
+    /**
+     * Une méthode caseLibreAuHasard() retournant une case non occupée prise au hasard dans
+     * l’espace
+     */
+    public Case caseLibreAuHasard(){
+        // Version 1: je refais tout
+        /*
+        Random r = new Random();
+        while(true) {
+            Case c = new Case(r.nextInt(largeur), r.nextInt(hauteur));
+            if (!caseOccupee(c))
+                return c;
+        }
+        */
+
+        // Version 2 : je réutilise les méthodes réalisées auparavant
+        Case c = caseAuHasard();
+        while(true){
+            if(!caseOccupee(c))
+                return c;
+            else
+                c = caseAuHasard();
+        }
+    }
+
+    /**
+     * Une méthode toString() retournant dans une String la représentation textuelle de l’espace sur
+     * plusieurs lignes. Les cases vides y sont dénotées par des ‘.’ et les cases occupées par une
+     * Chenille par des lettres (une majuscule pour la tête de la chenille et des minuscules pour le reste
+     * du corps). Voici un exemple d’affichage d’une String résultant de cette méthode pour un espace
+     * contenant 2 Chenille (la première est dénotée par des ‘a’ et la deuxième par des ‘b’).
+     * ......B
+     * ..A...b
+     * ..a...b
+     * ..aa..b
+     * .......
+     */
+    public String toString(){
+        // On remplit le String d'affichage avec '.'
+        char[][] tabChar=new char[hauteur][largeur];
+        for (int i=0 ; i < hauteur ; i++) {
+            Arrays.fill(tabChar[i],'.');
+        }
+
+        // On affiche chaque chenille
+        for (int i=0 ; i<nbChenilles ; i++) {
+            Case[] cases = chenilles[i].getCases();
+            if (cases.length>0) {
+                tabChar[cases[0].getOrdonnee()][cases[0].getAbcisse()]=(char) ('A'+i);
+            }
+            for(int j=1 ; j<cases.length ; j++) {
+                tabChar[cases[j].getOrdonnee()][cases[j].getAbcisse()]=(char) ('a'+i);
+            }
+        }
+        String s = "";
+        for (int i=0 ; i<tabChar.length ; i++) {
+            s+=new String(tabChar[i])+"\n";
+        }
+        return s;
+    }
+}
